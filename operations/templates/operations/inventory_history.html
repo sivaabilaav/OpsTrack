@@ -1,0 +1,126 @@
+{% extends "operations/base.html" %}
+
+{% block title %}Inventory History | OpsTrack{% endblock %}
+{% block page_heading %}Inventory History{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="list-heading">
+    <div>
+        <p class="eyebrow">OPERATIONS REGISTER</p>
+        <h1>Inventory History</h1>
+        <p class="muted">
+            Track stock movements, adjustments and inventory activity.
+        </p>
+    </div>
+
+    <a class="btn btn-primary-ops" href="{% url 'listing' 'inventory' %}">
+        ← Back to Spare Parts
+    </a>
+</div>
+
+
+<!-- Search -->
+<form class="search-bar" method="get">
+
+    <span>⌕</span>
+
+    <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search part, SKU, reference or user..."
+    >
+
+    <button type="submit">Search</button>
+
+    {% if search %}
+        <a href="{% url 'inventory_history' %}">Clear</a>
+    {% endif %}
+
+</form>
+
+
+<!-- History table -->
+<div class="table-panel">
+
+    <div class="table-responsive">
+
+        <table class="table ops-table">
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Part</th>
+                    <th>SKU</th>
+                    <th>Transaction Type</th>
+                    <th>Quantity</th>
+                    <th>Reference</th>
+                    <th>Recorded By</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in items %}
+
+                <tr>
+
+                    <td>
+                        {{ item.created_at|date:"d M Y, h:i A" }}
+                    </td>
+
+                    <td>
+                        <strong>{{ item.part.name }}</strong>
+                    </td>
+
+                    <td>{{ item.part.sku }}</td>
+
+                    <td>
+                        <span class="status
+                            {% if item.transaction_type == 'STOCK_IN' %}
+                                status-completed
+                            {% elif item.transaction_type == 'STOCK_OUT' %}
+                                status-pending
+                            {% else %}
+                                status-approved
+                            {% endif %}">
+                            {{ item.get_transaction_type_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>{{ item.reference|default:"—" }}</td>
+
+                    <td>{{ item.recorded_by.username }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            No inventory transactions recorded yet.
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="table-bottom">
+        Showing up to 250 transaction records
+        <span>Use search to narrow this register.</span>
+    </div>
+
+</div>
+
+{% endblock %}

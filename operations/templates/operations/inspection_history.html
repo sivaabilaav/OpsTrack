@@ -1,0 +1,145 @@
+{% extends "operations/base.html" %}
+{% block title %}Preventive Inspection History | OpsTrack{% endblock %}
+{% block page_heading %}
+Preventive Inspection History
+{% endblock %}
+
+{% block content %}
+
+<div class="list-heading">
+    <div>
+        <p class="eyebrow">MAINTENANCE RECORDS</p>
+        <h2>Inspection History</h2>
+        <p class="muted">
+            Review completed inspections and track issues identified during preventive maintenance.
+        </p>
+    </div>
+</div>
+
+<div class="table-panel">
+
+    <form method="GET" class="search-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search schedule, asset, technician or findings..."
+        >
+
+        <button type="submit" class="mini-action">
+            Search
+        </button>
+
+        {% if search %}
+            <a href="{% url 'inspection_history' %}" class="mini-action">
+                Clear
+            </a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table class="ops-table">
+
+            <thead>
+                <tr>
+                    <th>Schedule</th>
+                    <th>Asset</th>
+                    <th>Technician</th>
+                    <th>Inspection Date</th>
+                    <th>Result</th>
+                    <th>Findings</th>
+                    <th>Maintenance Request</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in items %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ item.schedule.title }}</strong>
+                    </td>
+
+                    <td>
+                        <strong>{{ item.schedule.asset.asset_tag }}</strong>
+                        <div class="cell-sub">
+                            {{ item.schedule.asset.name }}
+                        </div>
+                    </td>
+
+                    <td>
+                        {{ item.technician.username }}
+                    </td>
+
+                    <td>
+                        {{ item.inspection_date|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        {% if item.status == "COMPLETED" %}
+                            <span class="status status-completed">
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="status status-issue_found">
+                                Issue Found
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div style="max-width: 240px; white-space: normal;">
+                            {{ item.findings|default:"No findings recorded."|truncatewords:20 }}
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if item.maintenance_request %}
+                            <strong>
+                                MR-{{ item.maintenance_request.id }}
+                            </strong>
+                            <div class="cell-sub">
+                                {{ item.maintenance_request.get_status_display }}
+                            </div>
+                        {% else %}
+                            <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <h3>No inspection records found</h3>
+                            <p>
+                                {% if search %}
+                                    Try another search term.
+                                {% else %}
+                                    Inspection reports will appear here after technicians submit them.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="table-bottom">
+        <span class="muted">
+            Showing {{ items|length }} inspection record(s)
+        </span>
+    </div>
+
+</div>
+
+{% endblock %}

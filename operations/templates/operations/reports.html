@@ -1,0 +1,512 @@
+
+{% extends "operations/base.html" %}
+{% load static %}
+
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+
+<div class="list-heading">
+    <div>
+        <h1>Reports & Analytics</h1>
+        <p>Monitor assets, maintenance activities and operational expenses.</p>
+    </div>
+</div>
+
+
+<!-- Report Period -->
+<section class="panel">
+
+    <div class="section-heading">
+        <h2>Report Period</h2>
+        <p>Select a date range to generate your operational reports.</p>
+    </div>
+
+    <form method="GET" class="data-form">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="from_date">From Date</label>
+                <input
+                    type="date"
+                    id="from_date"
+                    name="from_date"
+                    value="{{ from_date }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="to_date">To Date</label>
+                <input
+                    type="date"
+                    id="to_date"
+                    name="to_date"
+                    value="{{ to_date }}"
+                >
+            </div>
+
+        </div>
+
+        {% if date_error %}
+            <p class="form-error">{{ date_error }}</p>
+        {% endif %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Apply Filter
+            </button>
+
+            <a href="{% url 'reports' %}" class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Operational Overview -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Operational Overview</h2>
+        <p>Summary of assets and maintenance activities.</p>
+    </div>
+
+    <div class="metric-grid">
+
+        <div class="metric-card">
+            <span class="metric-label">Total Assets</span>
+            <h3>{{ assets }}</h3>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Maintenance Requests</span>
+            <h3>{{ requests }}</h3>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Work Orders</span>
+            <h3>{{ orders }}</h3>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Maintenance Expenses</span>
+            <h3>₹{{ expenses|floatformat:2 }}</h3>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Operational Analytics Charts -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Operational Analytics</h2>
+        <p>Visual insights into maintenance performance, asset distribution and expenditure.</p>
+    </div>
+
+    <div class="report-chart-grid">
+
+        <!-- Maintenance Requests Doughnut Chart -->
+        <div class="report-chart-card">
+
+            <div class="report-chart-heading">
+                <h3>Maintenance Requests</h3>
+                <p>Requests grouped by status.</p>
+            </div>
+
+            <div class="report-chart-container report-donut-container">
+                <canvas id="requestStatusChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- Assets by Department Bar Chart -->
+        <div class="report-chart-card">
+
+            <div class="report-chart-heading">
+                <h3>Assets by Department</h3>
+                <p>Asset distribution across departments.</p>
+            </div>
+
+            <div class="report-chart-container">
+                <canvas id="departmentAssetChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- Monthly Expenses Line Chart -->
+        <div class="report-chart-card report-chart-wide">
+
+            <div class="report-chart-heading">
+                <h3>Monthly Maintenance Expenses</h3>
+                <p>Maintenance expenditure over the selected period.</p>
+            </div>
+
+            <div class="report-chart-container report-line-container">
+                <canvas id="monthlyExpenseChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Assets by Department -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Assets by Department</h2>
+        <p>Distribution of registered assets across departments.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Total Assets</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in asset_by_department %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.total_assets }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No department records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Assets by Status -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Assets by Status</h2>
+        <p>Current operational status of registered assets.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Asset Status</th>
+                    <th>Total Assets</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in asset_by_status %}
+                    <tr>
+                        <td>
+                            {% if item.status == "ACTIVE" %}
+                                Active
+                            {% elif item.status == "IN_REPAIR" %}
+                                In Repair
+                            {% elif item.status == "RETIRED" %}
+                                Retired
+                            {% elif item.status == "DISPOSED" %}
+                                Disposed
+                            {% else %}
+                                {{ item.status }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No asset status records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Maintenance Requests by Status -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Maintenance Requests by Status</h2>
+        <p>Breakdown of maintenance requests in the selected report period.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Request Status</th>
+                    <th>Total Requests</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in request_by_status %}
+                    <tr>
+                        <td>
+                            {% if item.status == "PENDING" %}
+                                Pending
+                            {% elif item.status == "APPROVED" %}
+                                Approved
+                            {% elif item.status == "REJECTED" %}
+                                Rejected
+                            {% elif item.status == "IN_PROGRESS" %}
+                                In Progress
+                            {% elif item.status == "COMPLETED" %}
+                                Completed
+                            {% else %}
+                                {{ item.status }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No maintenance requests found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Work Orders by Status -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Work Orders by Status</h2>
+        <p>Breakdown of work orders based on their current status in the selected report period.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Work Order Status</th>
+                    <th>Total Work Orders</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in order_by_status %}
+                    <tr>
+                        <td>
+                            {% if item.status == "ASSIGNED" %}
+                                Assigned
+                            {% elif item.status == "IN_PROGRESS" %}
+                                In Progress
+                            {% elif item.status == "ON_HOLD" %}
+                                On Hold
+                            {% elif item.status == "COMPLETED" %}
+                                Completed
+                            {% elif item.status == "CANCELLED" %}
+                                Cancelled
+                            {% else %}
+                                {{ item.status }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No work orders found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Maintenance Expenses by Category -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Maintenance Expenses by Category</h2>
+        <p>Distribution of maintenance spending across expense categories.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Expense Category</th>
+                    <th>Total Records</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in expense_by_category %}
+                    <tr>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.total_records }}</td>
+                        <td><strong>₹{{ item.total_amount|floatformat:2 }}</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3">No expense records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Monthly Maintenance Expenses -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Monthly Maintenance Expenses</h2>
+        <p>Monthly breakdown of maintenance expenditure in the selected report period.</p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Total Expenses</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in monthly_expenses %}
+                    <tr>
+                        <td>{{ item.month|date:"F Y" }}</td>
+                        <td><strong>₹{{ item.total_amount|floatformat:2 }}</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No monthly expense records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Export Reports -->
+<section class="report-section">
+
+    <div class="section-heading">
+        <h2>Export Reports</h2>
+        <p>Download operational records for offline analysis.</p>
+    </div>
+
+    <div class="export-grid">
+
+        <!-- Asset Register -->
+        <div class="export-card">
+            <div>
+                <h3>Asset Register</h3>
+                <p>Download the complete registered asset information in CSV format.</p>
+            </div>
+
+            <a href="{% url 'export_assets' %}" class="btn btn-primary">
+                Download CSV
+            </a>
+        </div>
+
+
+        <!-- Maintenance Requests -->
+        <div class="export-card">
+            <div>
+                <h3>Maintenance Requests</h3>
+                <p>Download request details, priorities and statuses.</p>
+            </div>
+
+            <a href="{% url 'export_requests' %}" class="btn btn-primary">
+                Download CSV
+            </a>
+        </div>
+
+
+        <!-- Work Orders -->
+        <div class="export-card">
+            <div>
+                <h3>Work Orders</h3>
+                <p>Download technician assignments and work progress.</p>
+            </div>
+
+            <a href="{% url 'export_work_orders' %}" class="btn btn-primary">
+                Download CSV
+            </a>
+        </div>
+
+
+        <!-- Maintenance Expenses -->
+        <div class="export-card">
+            <div>
+                <h3>Maintenance Expenses</h3>
+                <p>Download expense categories, amounts and dates.</p>
+            </div>
+
+            <a href="{% url 'export_expenses' %}" class="btn btn-primary">
+                Download CSV
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+{{ request_chart_labels|json_script:"request-chart-labels" }}
+{{ request_chart_data|json_script:"request-chart-data" }}
+
+{{ department_chart_labels|json_script:"department-chart-labels" }}
+{{ department_chart_data|json_script:"department-chart-data" }}
+
+{{ expense_chart_labels|json_script:"expense-chart-labels" }}
+{{ expense_chart_data|json_script:"expense-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'operations/js/reports.js' %}"></script>
+
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "operations/base.html" %}
+
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+
+<!-- Login page layout -->
+<div class="auth-page">
+
+    <!-- Branding and introduction -->
+    <div class="auth-aside">
+
+        <a class="brand brand-light" href="#">
+            <span class="brand-mark">O</span>
+            <span>
+                opstrack
+                <small>ASSET OPERATIONS</small>
+            </span>
+        </a>
+
+        <div class="auth-message">
+            <p class="eyebrow">A CLEARER VIEW OF YOUR OPERATIONS</p>
+
+            <h1>
+                Keep every asset<br>
+                in good working order.
+            </h1>
+
+            <p>
+                One considered workspace for equipment, maintenance and the people who keep things moving.
+            </p>
+        </div>
+
+        <div class="auth-aside-foot">
+            OPS MANAGEMENT PLATFORM · 01
+        </div>
+
+    </div>
+
+    <!-- Sign-in form -->
+    <div class="auth-main">
+
+        <form method="post" class="auth-card">
+            {% csrf_token %}
+
+            <p class="eyebrow">WELCOME BACK</p>
+            <h2>Sign in to OpsTrack</h2>
+            <p class="muted">Use your account details to continue.</p>
+
+            <!-- Signup success message -->
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == "success" %}
+                        <div class="auth-success-message">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <!-- Login validation errors -->
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    Please check your username and password.
+                </div>
+            {% endif %}
+
+            <!-- Login fields -->
+            {% for field in form %}
+                <div class="field-wrap">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {% if field.name == "password" %}
+
+                        <!-- Password field with visibility toggle -->
+                        <div class="password-field">
+
+                            {{ field }}
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="#{{ field.id_for_label }}"
+                                aria-label="Show password"
+                                title="Show password"
+                                aria-pressed="false"
+                            >
+
+                                <!-- Normal eye -->
+                                <svg
+                                    class="eye-open"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+
+                                <!-- Crossed eye -->
+                                <svg
+                                    class="eye-closed"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M3 3l18 18"/>
+                                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8"/>
+                                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    {% else %}
+
+                        {{ field }}
+
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <button class="btn btn-primary-ops w-100 mt-3">
+                Sign in
+            </button>
+
+            <!-- Signup navigation -->
+            <p class="auth-switch">
+                New to OpsTrack?
+                <a href="{% url 'signup' %}">Create an account</a>
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

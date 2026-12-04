@@ -1,0 +1,164 @@
+{% extends "operations/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- Welcome section -->
+<div class="welcome-row">
+    <div>
+        <p class="eyebrow">MONDAY MORNING, MADE MANAGEABLE</p>
+        <h1>Good to see you, {{ user.first_name|default:user.username }}.</h1>
+        <p class="muted">Here’s what’s happening across your asset operations.</p>
+    </div>
+
+    <a class="btn btn-dark-soft" href="{% url 'listing' 'requests' %}">
+        View requests <span>→</span>
+    </a>
+</div>
+
+<!-- Dashboard summary cards -->
+<div class="metric-grid">
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Registered assets</span>
+            <span class="metric-icon">▤</span>
+        </div>
+        <strong>{{ asset_count }}</strong>
+        <small>{{ active_assets }} currently active</small>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Open requests</span>
+            <span class="metric-icon amber">↗</span>
+        </div>
+        <strong>{{ open_requests }}</strong>
+        <small>Awaiting action or in progress</small>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Open work orders</span>
+            <span class="metric-icon blue">☷</span>
+        </div>
+        <strong>{{ open_orders }}</strong>
+        <small>{{ completed_orders }} completed overall</small>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>This month’s spend</span>
+            <span class="metric-icon green">₹</span>
+        </div>
+        <strong>₹{{ expense_total|floatformat:0 }}</strong>
+        <small>Recorded maintenance expenses</small>
+    </article>
+
+</div>
+
+<!-- Recent requests and upcoming maintenance -->
+<div class="content-grid">
+
+    <!-- Latest maintenance requests -->
+    <section class="panel requests-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">LATEST ACTIVITY</p>
+                <h2>Maintenance requests</h2>
+            </div>
+
+            <a href="{% url 'listing' 'requests' %}" class="text-link">
+                All requests →
+            </a>
+        </div>
+
+        {% for item in recent_requests %}
+            <div class="activity-row">
+
+                <div class="activity-symbol">↗</div>
+
+                <div class="activity-main">
+                    <strong>{{ item.title }}</strong>
+                    <small>
+                        {{ item.asset.asset_tag }} ·
+                        {{ item.requested_by.username }} ·
+                        {{ item.requested_at|date:"d M, H:i" }}
+                    </small>
+                </div>
+
+                <span class="status status-{{ item.status|lower }}">
+                    {{ item.get_status_display }}
+                </span>
+
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                No maintenance requests yet. New requests will appear here.
+            </div>
+        {% endfor %}
+
+    </section>
+
+    <!-- Maintenance schedules needing attention -->
+    <section class="panel due-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">NEEDS ATTENTION</p>
+                <h2>Maintenance due</h2>
+            </div>
+
+            <span class="count-pill">{{ due_schedules|length }}</span>
+        </div>
+
+        {% for schedule in due_schedules %}
+            <div class="due-item">
+
+                <div class="due-date">
+                    {{ schedule.next_due|date:"d" }}
+                    <small>{{ schedule.next_due|date:"M" }}</small>
+                </div>
+
+                <div>
+                    <strong>{{ schedule.title }}</strong>
+                    <small>
+                        {{ schedule.asset.asset_tag }} ·
+                        {{ schedule.asset.name }}
+                    </small>
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                Nothing overdue. Your schedule is clear.
+            </div>
+        {% endfor %}
+
+        <a class="panel-foot-link" href="{% url 'listing' 'schedules' %}">
+            Open maintenance calendar →
+        </a>
+
+    </section>
+
+</div>
+
+<!-- Frequently used actions -->
+<div class="quick-actions">
+
+    <div>
+        <p class="eyebrow">QUICK ACCESS</p>
+        <h2>Move work forward</h2>
+    </div>
+
+    <div class="quick-links">
+        <a href="{% url 'create_item' 'assets' %}">＋ Add an asset</a>
+        <a href="{% url 'create_item' 'requests' %}">＋ Raise a request</a>
+        <a href="{% url 'create_item' 'schedules' %}">＋ Schedule service</a>
+    </div>
+
+</div>
+
+{% endblock %}

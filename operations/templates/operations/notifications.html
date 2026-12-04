@@ -1,0 +1,53 @@
+{% extends "operations/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+
+{% block content %}
+
+<!-- Notifications heading -->
+<div class="list-heading">
+    <div>
+        <p class="eyebrow">YOUR UPDATES</p>
+        <h1>Notifications</h1>
+        <p class="muted">
+            Requests, assignments and reminders relevant to your work.
+        </p>
+    </div>
+</div>
+
+<!-- Notification list -->
+<div class="panel notification-list">
+
+    {% for item in items %}
+        <div class="notification-row {% if not item.is_read %}unread{% endif %}">
+
+            <div class="notification-dot"></div>
+
+            <div class="notification-copy">
+                <strong>{{ item.title }}</strong>
+                <p>{{ item.message }}</p>
+                <small>{{ item.created_at|date:"d M Y, H:i" }}</small>
+            </div>
+
+            <!-- Mark unread notification as read -->
+            {% if not item.is_read %}
+                <form
+                    method="post"
+                    action="{% url 'mark_notification_read' item.id %}"
+                >
+                    {% csrf_token %}
+                    <button class="mini-action">Mark read</button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <div class="empty-state">
+            You're all caught up. No notifications yet.
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

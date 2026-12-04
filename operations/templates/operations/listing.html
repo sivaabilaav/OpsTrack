@@ -1,0 +1,441 @@
+{% extends "operations/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block content %}
+
+<!-- Register heading -->
+<div class="list-heading">
+    <div>
+        <p class="eyebrow">OPERATIONS REGISTER</p>
+        <h1>{{ title }}</h1>
+        <p class="muted">
+            Review records, search the register and keep operations up to date.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        {% if kind == "inventory" %}
+
+            {% if user.is_superuser or user.profile.role == "ADMIN" %}
+                <a class="btn btn-primary-ops" href="{% url 'inventory_transaction' %}">
+                    ＋ Stock Transaction
+                </a>
+
+                <a class="btn btn-primary-ops" href="{% url 'inventory_history' %}">
+                    ▤ Inventory History
+                </a>
+
+                <a class="btn btn-primary-ops" href="{% url 'create_item' kind %}">
+                    ＋ Add new
+                </a>
+            {% endif %}
+
+        {% elif kind == "schedules" %}
+
+            {% if user.is_superuser or user.profile.role == "ADMIN" %}
+                <a class="btn btn-primary-ops" href="{% url 'create_item' kind %}">
+                    ＋ Add new
+                </a>
+            {% endif %}
+
+        {% else %}
+
+            <a class="btn btn-primary-ops" href="{% url 'create_item' kind %}">
+                ＋ Add new
+            </a>
+
+        {% endif %}
+
+    </div>
+</div>
+
+
+<!-- Register search -->
+<form class="search-bar" method="get">
+    <span>⌕</span>
+
+    <input
+       type="search"
+       name="q"
+       value="{{ search }}"
+       placeholder="Search this register..."
+       autocomplete="off"
+    >
+
+    <button type="submit">Search</button>
+
+    {% if search %}
+        <a href="{% url 'listing' kind %}">Clear</a>
+    {% endif %}
+</form>
+
+
+<!-- Records table -->
+<div class="table-panel">
+    <div class="table-responsive">
+
+        <table class="table ops-table">
+
+            <!-- Dynamic table headings -->
+            <thead>
+                <tr>
+
+                    {% if kind == 'assets' %}
+                        <th>Asset</th>
+                        <th>Category</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Condition</th>
+                        <th>Status</th>
+
+                    {% elif kind == 'departments' %}
+                        <th>Department</th>
+                        <th>Code</th>
+                        <th>Manager</th>
+                        <th>Description</th>
+
+                    {% elif kind == 'requests' %}
+                        <th>Request</th>
+                        <th>Asset</th>
+                        <th>Requested by</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Review</th>
+
+                    {% elif kind == 'work-orders' %}
+                        <th>Work order</th>
+                        <th>Asset</th>
+                        <th>Technician</th>
+                        <th>Due date</th>
+                        <th>Status</th>
+                        <th>Update</th>
+
+                    {% elif kind == 'schedules' %}
+                        <th>Schedule</th>
+                        <th>Asset</th>
+                        <th>Frequency</th>
+                        <th>Next due</th>
+                        <th>Assigned technician</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+
+                    {% elif kind == 'inventory' %}
+                        <th>Part</th>
+                        <th>SKU</th>
+                        <th>Quantity</th>
+                        <th>Minimum</th>
+                        <th>Unit cost</th>
+                        <th>Stock level</th>
+
+                    {% elif kind == 'expenses' %}
+                        <th>Category</th>
+                        <th>Work order</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Incurred on</th>
+                    {% endif %}
+
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for item in items %}
+
+                    <tr>
+
+                        <!-- Asset records -->
+                        {% if kind == 'assets' %}
+
+                            <td>
+                                <strong>{{ item.name }}</strong>
+                                <small class="cell-sub">
+                                    {{ item.asset_tag }}
+                                </small>
+                            </td>
+
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.department.name }}</td>
+                            <td>{{ item.location }}</td>
+                            <td>{{ item.get_condition_display }}</td>
+
+                            <td>
+                                <span class="status status-{{ item.status|lower }}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+
+
+                        <!-- Department records -->
+                        {% elif kind == 'departments' %}
+
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td>{{ item.code }}</td>
+                            <td>{{ item.manager|default:"—" }}</td>
+
+                            <td>
+                                {{ item.description|default:"—"|truncatechars:55 }}
+                            </td>
+
+
+                        <!-- Maintenance request records -->
+                        {% elif kind == 'requests' %}
+
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                <small class="cell-sub">
+                                    MR-{{ item.id }} ·
+                                    {{ item.requested_at|date:"d M Y" }}
+                                </small>
+                            </td>
+
+                            <td>{{ item.asset.asset_tag }}</td>
+                            <td>{{ item.requested_by.username }}</td>
+
+                            <td>
+                                <span class="priority priority-{{ item.priority|lower }}">
+                                    {{ item.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ item.status|lower }}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+
+                            <!-- Only Admin can approve or reject -->
+                            <td>
+
+                                {% if item.status == "PENDING" and user.is_superuser or item.status == "PENDING" and user.profile.role == "ADMIN" %}
+
+                                    <form
+                                        class="inline-actions"
+                                        method="post"
+                                        action="{% url 'request_review' item.id 'approve' %}"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button class="mini-action" type="submit">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        class="inline-actions"
+                                        method="post"
+                                        action="{% url 'request_review' item.id 'reject' %}"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button class="mini-action danger" type="submit">
+                                            Reject
+                                        </button>
+                                    </form>
+
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+
+                        <!-- Work order records -->
+                        {% elif kind == 'work-orders' %}
+
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                <small class="cell-sub">
+                                    WO-{{ item.id }}
+                                </small>
+                            </td>
+
+                            <td>{{ item.request.asset.asset_tag }}</td>
+                            <td>{{ item.technician.username }}</td>
+                            <td>{{ item.due_date|default:"—" }}</td>
+
+                            <td>
+                                <span class="status status-{{ item.status|lower }}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+
+                            <!-- Only assigned technician can update -->
+                            <td>
+
+                                {% if user.profile.role == "TECHNICIAN" and item.technician_id == user.id %}
+
+                                    {% if item.status == "ASSIGNED" or item.status == "ON_HOLD" %}
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'update_work_order' item.id 'start' %}"
+                                            class="inline-actions"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button class="mini-action" type="submit">
+                                                Start
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                    {% if item.status == "IN_PROGRESS" %}
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'update_work_order' item.id 'complete' %}"
+                                            class="inline-actions"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button class="mini-action" type="submit">
+                                                Complete
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                    {% if item.status != "ASSIGNED" and item.status != "ON_HOLD" and item.status != "IN_PROGRESS" %}
+                                        —
+                                    {% endif %}
+
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+
+                        <!-- Preventive maintenance schedules -->
+                        {% elif kind == 'schedules' %}
+
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                            </td>
+
+                            <td>{{ item.asset.asset_tag }}</td>
+
+                            <td>{{ item.get_frequency_display }}</td>
+
+                            <td>{{ item.next_due|date:"d M Y" }}</td>
+
+                            <td>
+                                {{ item.assigned_technician|default:"Unassigned" }}
+                            </td>
+
+                            <td>
+                                {% if item.active %}
+                                    <span class="status status-completed">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="status status-rejected">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Inspection action for assigned technician -->
+                            <td>
+
+                                {% if user.profile.role == "TECHNICIAN" and item.assigned_technician_id == user.id and item.active %}
+
+                                    <a
+                                        class="mini-action"
+                                        href="{% url 'inspect_schedule' item.id %}"
+                                    >
+                                        Inspect
+                                    </a>
+
+                                {% elif not item.active %}
+
+                                    <span class="muted">Inactive</span>
+
+                                {% elif not item.assigned_technician_id %}
+
+                                    <span class="muted">Unassigned</span>
+
+                                {% else %}
+
+                                    <span class="muted">—</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                        <!-- Spare parts inventory -->
+                        {% elif kind == 'inventory' %}
+
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td>{{ item.sku }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.minimum_quantity }}</td>
+                            <td>₹{{ item.unit_cost }}</td>
+
+                            <td>
+
+                                {% if item.is_low_stock %}
+
+                                    <span class="status status-rejected">
+                                        Low stock
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status status-completed">
+                                        In stock
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                        <!-- Expense records -->
+                        {% elif kind == 'expenses' %}
+
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.work_order }}</td>
+                            <td>{{ item.description|default:"—" }}</td>
+                            <td>₹{{ item.amount }}</td>
+                            <td>{{ item.incurred_on|date:"d M Y" }}</td>
+
+                        {% endif %}
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <!-- Empty register message -->
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                No records found. Add your first entry to get started.
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Table footer -->
+    <div class="table-bottom">
+        Showing up to 250 records
+        <span>Use search to narrow this register.</span>
+    </div>
+
+</div>
+
+{% endblock %}
