@@ -2,12 +2,12 @@
 
 OpsTrack is a Django-based enterprise asset and maintenance management platform designed to help organizations manage their assets, maintenance requests, work orders, preventive maintenance schedules, spare-parts inventory, and maintenance expenses.
 
-The platform provides role-based access for administrators, managers, employees, and technicians, helping teams organize maintenance activities and monitor operational workflows through a centralized interface.
+The platform provides role-based access for administrators, employees, and technicians, helping teams organize maintenance activities and monitor operational workflows through a centralized interface.
 
 ## Key Features
 
 - User authentication and account management
-- Role-based access for Admin, Manager, Employee, and Technician
+- Role-based access for Admin, Employee, and Technician
 - Asset and department management
 - Maintenance request submission and approval workflow
 - Work order assignment and status tracking
@@ -41,7 +41,6 @@ The platform provides role-based access for administrators, managers, employees,
 ## User Roles
 
 - **Admin:** Manages the overall system and user accounts.
-- **Manager:** Handles departmental operations and maintenance workflows.
 - **Employee:** Submits maintenance requests and tracks their status.
 - **Technician:** Handles assigned work orders and maintenance activities.
 
@@ -53,35 +52,35 @@ The platform provides role-based access for administrators, managers, employees,
 - MySQL Server 8.0+
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```powershell
-git clone <your-github-repository-url>
+git clone https://github.com/sivaabilaav/OpsTrack.git
 cd OpsTrack
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create and Activate a Virtual Environment
 
 ```powershell
 py -3.12 -m venv venv
 venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
-Create your local `.env` file by copying the example:
+Create a local `.env` file using the example file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Open `.env` and configure your local development settings:
+Configure the following values in your `.env` file:
 
 ```env
 SECRET_KEY=your-secret-key
@@ -97,11 +96,9 @@ DB_PORT=3306
 
 Replace the database credentials with your local MySQL details.
 
-**Security:** Never upload your `.env` file or actual credentials to GitHub.
+**Security:** Never upload your `.env` file or actual database credentials to GitHub.
 
-### 5. Create the MySQL database
-
-Create a database named `opstrack_db` using the `utf8mb4` character set.
+### 5. Create the MySQL Database
 
 ```sql
 CREATE DATABASE opstrack_db
@@ -109,19 +106,19 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 6. Apply database migrations
+### 6. Apply Database Migrations
 
 ```powershell
 python manage.py migrate
 ```
 
-### 7. Create an administrator account
+### 7. Create an Administrator Account
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-### 8. Start the development server
+### 8. Start the Development Server
 
 ```powershell
 python manage.py runserver 8001
@@ -129,12 +126,12 @@ python manage.py runserver 8001
 
 Open the application:
 
-- Application: http://127.0.0.1:8001/
-- Django Admin: http://127.0.0.1:8001/admin/
+- **Application:** http://127.0.0.1:8001/
+- **Django Admin:** http://127.0.0.1:8001/admin/
 
 ## REST API Endpoints
 
-The application provides authenticated REST API endpoints through Django REST Framework.
+The application provides REST API endpoints through Django REST Framework.
 
 | Endpoint | Description |
 |---|---|
@@ -187,6 +184,14 @@ OpsTrack/
 │   ├── api_urls.py
 │   └── admin.py
 │
+├── screenshots/
+│   ├── 01_Login.png
+│   ├── 02_Dashboard.png
+│   ├── 03_Assets_Maintenance.png
+│   ├── 04_WorkOrders_Schedule.png
+│   ├── 05_Reports_Overview.png
+│   └── 06_Reports_Details.png
+│
 ├── .env.example
 ├── .gitignore
 ├── .python-version
@@ -197,7 +202,31 @@ OpsTrack/
 
 ## Screenshots
 
-Screenshots of the application interface will be added here to demonstrate the dashboard, asset management, maintenance workflows, inventory, and reports.
+The following screenshots showcase the main interface and features of OpsTrack.
+
+### 1. Login Page
+
+![OpsTrack Login](screenshots/01_Login.png)
+
+### 2. Dashboard
+
+![OpsTrack Dashboard](screenshots/02_Dashboard.png)
+
+### 3. Assets and Maintenance
+
+![Assets and Maintenance](screenshots/03_Assets_Maintenance.png)
+
+### 4. Work Orders and Preventive Schedule
+
+![Work Orders and Preventive Schedule](screenshots/04_WorkOrders_Schedule.png)
+
+### 5. Reports and Analytics – Overview
+
+![Reports Overview](screenshots/05_Reports_Overview.png)
+
+### 6. Reports and Analytics – Detailed Reports
+
+![Reports Details](screenshots/06_Reports_Details.png)
 
 ## Future Enhancements
 
